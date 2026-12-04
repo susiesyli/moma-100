@@ -1,0 +1,169 @@
+        body {
+            margin: 0;
+            padding: 0 5%;
+            background: #000;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+        }
+
+        .content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .date {
+            color: #888;
+            font-style: italic;
+            margin: 4rem 0 2rem;
+        }
+
+        h1 {
+            font-size: 3.3rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 2rem 0;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin: 3rem 0 1.5rem;
+        }
+
+        a:visited{
+            color:rgb(255, 255, 255);
+        }
+
+        /* Small rounded corners on all media */
+        video,
+        .process-image img,
+        .wide-figure img,
+        .grid-item {
+            border-radius: 6px;
+        }
+
+        video {
+            display: block;
+        }
+
+        .process-image {
+            margin: 4rem 0;
+        }
+
+        .process-image img {
+            width: 100%;
+            height: auto;
+        }
+
+        /* Wide figures break out of the 800px text column */
+        .wide-figure {
+            width: min(1200px, 90vw);
+            margin: 4rem 0;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .wide-figure img {
+            display: block;
+            width: 100%;
+            height: auto;
+            cursor: zoom-in;
+        }
+
+        .wide-figure + .wide-figure {
+            margin-top: -2rem;
+        }
+
+        .wide-figure.column {
+            width: 100%;
+            left: 0;
+            transform: none;
+        }
+
+        .wide-figure figcaption {
+            max-width: 800px;
+            margin: 0.75rem auto 0;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            margin: 2.5rem 0 0.75rem;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.9em;
+            color: #ccc;
+        }
+
+        a {
+            color: #fff;
+        }
+
+        /* Image Grid Styles */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.25rem;
+            margin: 4rem 0;
+            position: relative;
+        }
+
+        .grid-item {
+            aspect-ratio: 3/2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .grid-item:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Expanded State */
+        .grid-item.expanded {
+            position: absolute;
+            grid-column: 1 / span 2;
+            grid-row: 1 / span 2;
+            z-index: 2;
+            aspect-ratio: 16/9;
+            cursor: zoom-out;
+        }
+
+        .grid-item.expanded img {
+            width: 100%;
+            height: auto;
+            transform: none;
+        }
+
+        /* Fade other items when one is expanded */
+        .image-grid.has-expanded .grid-item:not(.expanded) {
+            opacity: 0;
+        }
+
+        .social-share {
+            margin: 4rem 0;
+        }
+
+        .social-share a {
+            color: #fff;
+            text-decoration: none;
+            margin-right: 1.5rem;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .social-share a:hover {
+            opacity: 1;
+        }

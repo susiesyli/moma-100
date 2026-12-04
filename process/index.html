@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Process</title>
+    <link rel="stylesheet" href="styles/styles.css">
+</head>
+<body>
+    <div class="content">
+
+        <div class="date">
+            Posted on December 5, 2024
+        </div>
+        <video autoplay muted playsinline width="100%" height="auto">
+            <source src="vid/landing-page.mp4" type="video/mp4">
+        </video>
+
+        <h1>Design Process of "MoMA 100"</h1>
+
+        <p>Hi :) you're seeing the unfinished unpublished draft rn</p>
+
+        <div class="process-image">
+            <img src="img/cover.png" alt="Cover pic">
+        </div>
+
+        <h2>The idea</h2>
+        <p>Through various workshops and assignments in this class, I knew I was interested in 
+            visualizing topics related to one or a combination of: architecture, fine arts, history of aesthetics and aesthetic theory (including Adorno, Hegel, Heidegger, Kant, and contemporary Japanese aesthetic/design philosophy eg Kenya Hara)  
+            contemporary art, curating, exhibitions, construction of posthumous identity
+             in monographics, and network analysis in curating history.</p>
+        <p>I spent ~a week researching and exploring these fields, during which 
+            I created ~8 concept and mind maps to visualize their interconnections 
+            and identify existing gaps in data visualization for these domains. 
+            Below are two examples:</p>
+
+        <figure class="wide-figure">
+            <a href="img/research.png" target="_blank">
+                <img src="img/research.png" alt="Hand-drawn mind map connecting gallery space, digital archive, architecture, way-finding, contemporary art and curating">
+            </a>
+        </figure>
+
+        <figure class="wide-figure">
+            <a href="img/research-arch.png" target="_blank">
+                <img src="img/research-arch.png" alt="Hand-drawn mind map on proximity, density and diversity in cultures of assembly">
+            </a>
+        </figure>
+
+        <p>In parallel to topical research, I looked for publicly available datasets, 
+            and quickly decided to steer away from highly theoretical/qualitative topics 
+            (e.g. postmodern curatorial theory) because their related datasets either 
+            1) require substantial feature engineering to be suitable for narrative storytelling or 
+            2) large-scale methods for unstructured data gathering (eg. unstructured web scraping).</p>
+
+        <p>When I found <a href="https://github.com/MuseumofModernArt/collection">MoMA's data collection</a>
+            - comprising 3 extensive databases focused on artists, 
+            artworks, and exhibitions - I felt this provided a perfect balance between structure 
+            (well-organized tabular data, ideal for querying and analysis) and flexibility 
+            (providing ample opportunities to craft compelling narratives).</p>
+        
+        <p>An initial reaction was to explore exhibitions, but this was dropped for 2 drawbacks:</p>
+        <ul>
+            <li> The data is only available up till 1989.
+            <li> The dataset consist largely of highly low-level technical details - on top of that, fragmented with large gaps in timeline - which did not provide a strong basis for data-driven narrative storytelling.
+        </ul>
+        
+        <p>
+            After speaking with Prof. Tuzcu about different ideas and representations/
+            ways of communication, and with curator and critic Steven Madoff in November 
+            about arguments in contemporary curating, I knew I wanted to specifically 
+            explore and examine the discrepancy between the mission statement an art 
+            institution claims to present vs. the actual message put forward through 
+            their selection and presentation of works, artists, collections, narratives, etc.
+        </p>
+
+        <p>
+            For MoMA, this specifies down to to:
+        </p>
+
+        <h2>The data</h2>
+
+        <p>I worked from two of the CSVs in
+            <a href="https://github.com/MuseumofModernArt/collection">MoMA's GitHub repo</a>:
+            <code>Artists.csv</code>, with one row per artist, and <code>Artworks.csv</code>,
+            with one row per object (about 157,000 of them). The two connect through a
+            <code>ConstituentID</code>, MoMA's internal id for every person in the collection.</p>
+
+        <p>The first number I pulled set the tone for the whole project. Of the 15,639 artists
+            in the collection, 9,941 are listed as male, 2,435 as female, and 3,257 have no
+            gender recorded at all. Six more fall under non-binary or trans categories.
+            Women make up 15.6% of everyone MoMA has collected.</p>
+
+        <figure class="wide-figure column">
+            <a href="img/artist-most-artworks.png" target="_blank">
+                <img src="img/artist-most-artworks.png" alt="Bar chart of the 20 artists with the most works in MoMA's collection; Louise Bourgeois and Lilly Reich are the only women">
+            </a>
+            <figcaption>The 20 artists with the most works at MoMA. Two of them are women: Louise Bourgeois and Lilly Reich.</figcaption>
+        </figure>
+
+        <h3>From artists to artworks</h3>
+        <p>Artworks made by more than one person list every collaborator's id in a single,
+            comma-separated field. I split those so each artist gets her own row, then kept
+            only the rows whose id matched one of the 2,435 women. That left 23,450 artwork
+            records by 2,420 women. The other 15 are in the artists table but have no works
+            attached.</p>
+
+        <p>The counts are lopsided. 42% of these women have exactly one work in the collection,
+            and three quarters have five or fewer. Only two have more than 500: Louise Bourgeois
+            with 3,381 and Lilly Reich with 850. Most of the women in MoMA's collection are
+            there as a single object.</p>
+
+        <h3>Time</h3>
+        <p>Each artwork has a <code>DateAcquired</code>, which I cut down to a year. I kept
+            acquisitions from 1929, the year MoMA was founded, through 2024. That dropped
+            1,368 records with no usable date.</p>
+
+        <h3>Place</h3>
+        <p>The data has no birthplace or studio location, only a nationality string like
+            "(American)". I stripped the parentheses, mapped each demonym to a country
+            ("Dutch" to the Netherlands, "Scottish" to the United Kingdom, and so on), and gave
+            every country the coordinates of its centroid from a world GeoJSON. Works with no
+            nationality were dropped.</p>
+
+        <p>That leaves 21,938 works by 2,315 women from 75 countries, acquired between 1932 and
+            2024. The United States alone accounts for 13,882 of them, 63%. Germany, Russia,
+            France and the United Kingdom follow with roughly 750 to 1,050 each.</p>
+
+        <p>Plotting this directly puts every American work on a single pixel. So I scattered
+            each point around its country's center with random noise, scaled by the square
+            root of how many works that country has. Small countries stay tight, and large
+            ones spread into a wide, dense field. Each country became a cluster of stars
+            rather than a pin, which is where the constellation idea started.</p>
+
+        <figure class="wide-figure">
+            <a href="img/cluster-network.png" target="_blank">
+                <img src="img/cluster-network.png" alt="Dark map of white star-like points clustered by country, largest over the United States, connected by fine lines">
+            </a>
+            <figcaption>The jittered points in a first 3D view. Each cluster is a country, sized by its number of works.</figcaption>
+        </figure>
+
+        <h3>Who are they?</h3>
+        <p>A name and a nationality don't tell you much about a person. MoMA's artist table
+            includes a Wikidata id, but only 517 of the 2,435 women have one. So I searched
+            Wikipedia by name instead, trying "name artist", then "name painter", then the
+            name alone. That found a page for 1,617 of them, 66.4%. The other 818 have no
+            Wikipedia article I could find.</p>
+
+        <h2>Designing the Narrative</h2>
+
+        <h2>Initial Visual Explorations</h2>
+        <div class="image-grid">
+            <div class="grid-item">
+                <img src="img/procreate-map.jpg" alt="Process image 1">
+            </div>
+            <div class="grid-item">
+                <img src="img/procreate-map2.jpg" alt="Process image 2">
+            </div>
+            <div class="grid-item">
+                <img src="img/procreate-map3.jpg" alt="Process image 3">
+            </div>
+            <div class="grid-item">
+                <img src="img/procreate-exp.jpg" alt="Process image 4">
+            </div>
+        </div>
+
+        <div class="social-share">
+            <a href="#">github</a>
+        </div>
+    </div>
+
+    <script>
+        const gridItems = document.querySelectorAll('.grid-item');
+        const grid = document.querySelector('.image-grid');
+
+        gridItems.forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('expanded')) {
+                    item.classList.remove('expanded');
+                    grid.classList.remove('has-expanded');
+                    return;
+                }
+
+                const expandedItem = document.querySelector('.grid-item.expanded');
+                if (expandedItem) {
+                    expandedItem.classList.remove('expanded');
+                }
+
+                item.classList.add('expanded');
+                grid.classList.add('has-expanded');
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const expandedItem = document.querySelector('.grid-item.expanded');
+                if (expandedItem) {
+                    expandedItem.classList.remove('expanded');
+                    grid.classList.remove('has-expanded');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
