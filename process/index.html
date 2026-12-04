@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Design Process</title>
-    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="styles/styles.css?v=4">
 </head>
 <body>
     <div class="content">
@@ -34,13 +34,13 @@
             and identify existing gaps in data visualization for these domains. 
             Below are two examples:</p>
 
-        <figure class="wide-figure">
+        <figure class="figure">
             <a href="img/research.png" target="_blank">
                 <img src="img/research.png" alt="Hand-drawn mind map connecting gallery space, digital archive, architecture, way-finding, contemporary art and curating">
             </a>
         </figure>
 
-        <figure class="wide-figure">
+        <figure class="figure">
             <a href="img/research-arch.png" target="_blank">
                 <img src="img/research-arch.png" alt="Hand-drawn mind map on proximity, density and diversity in cultures of assembly">
             </a>
@@ -90,7 +90,7 @@
             gender recorded at all. Six more fall under non-binary or trans categories.
             Women make up 15.6% of everyone MoMA has collected.</p>
 
-        <figure class="wide-figure column">
+        <figure class="figure">
             <a href="img/artist-most-artworks.png" target="_blank">
                 <img src="img/artist-most-artworks.png" alt="Bar chart of the 20 artists with the most works in MoMA's collection; Louise Bourgeois and Lilly Reich are the only women">
             </a>
@@ -131,7 +131,7 @@
             ones spread into a wide, dense field. Each country became a cluster of stars
             rather than a pin, which is where the constellation idea started.</p>
 
-        <figure class="wide-figure">
+        <figure class="figure">
             <a href="img/cluster-network.png" target="_blank">
                 <img src="img/cluster-network.png" alt="Dark map of white star-like points clustered by country, largest over the United States, connected by fine lines">
             </a>
@@ -145,7 +145,7 @@
             name alone. That found a page for 1,617 of them, 66.4%. The other 818 have no
             Wikipedia article I could find.</p>
 
-        <h2>Designing the Narrative</h2>
+        <h2 class="muted">Designing the Narrative</h2>
 
         <h2>Initial Visual Explorations</h2>
         <div class="image-grid">
@@ -168,7 +168,92 @@
         </div>
     </div>
 
+    <div class="lightbox" aria-hidden="true"><img alt=""></div>
+
     <script>
+        // Click a figure and it grows out of its place on the page to fill the
+        // window; click anywhere or press Esc and it shrinks back. The image is
+        // placed at its final size, then scaled down to sit exactly over the
+        // figure and let go, so only transform animates (smooth on any machine).
+        const lightbox = document.querySelector('.lightbox');
+        const big = lightbox.querySelector('img');
+        const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+        const DURATION = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500;
+        const PAD = 32;
+        let current = null; // the figure image that is open
+
+        function place() {
+            // Fit the image inside the window, keeping its proportions.
+            const w = current.naturalWidth || current.width;
+            const h = current.naturalHeight || current.height;
+            const k = Math.min((innerWidth - 2 * PAD) / w, (innerHeight - 2 * PAD) / h);
+            const width = Math.round(w * k), height = Math.round(h * k);
+            const left = Math.round((innerWidth - width) / 2), top = Math.round((innerHeight - height) / 2);
+            Object.assign(big.style, { width: width + 'px', height: height + 'px', left: left + 'px', top: top + 'px' });
+            return { left, top, width };
+        }
+
+        // The transform that puts the big image exactly over the small one.
+        function overSmall(final) {
+            const r = current.getBoundingClientRect();
+            return `translate(${r.left - final.left}px, ${r.top - final.top}px) scale(${r.width / final.width})`;
+        }
+
+        function animate(transform) {
+            return new Promise(done => {
+                big.style.transition = `transform ${DURATION}ms ${EASE}`;
+                big.style.transform = transform;
+                setTimeout(done, DURATION + 30);
+            });
+        }
+
+        function openLightbox(img) {
+            current = img;
+            big.src = img.currentSrc || img.src;
+            big.alt = img.alt;
+            const final = place();
+            big.style.transition = 'none';
+            big.style.transform = overSmall(final);
+            big.classList.add('shown');
+            img.classList.add('lifted');
+            big.getBoundingClientRect(); // commit the start position before animating
+            lightbox.classList.add('open');
+            lightbox.setAttribute('aria-hidden', 'false');
+            document.documentElement.style.overflow = 'hidden';
+            animate('none');
+        }
+
+        async function closeLightbox() {
+            if (!current) return;
+            const img = current;
+            lightbox.classList.remove('open');
+            lightbox.setAttribute('aria-hidden', 'true');
+            await animate(overSmall({ left: parseFloat(big.style.left), top: parseFloat(big.style.top), width: parseFloat(big.style.width) }));
+            if (current !== img) return; // reopened meanwhile
+            big.classList.remove('shown');
+            img.classList.remove('lifted');
+            document.documentElement.style.overflow = '';
+            current = null;
+        }
+
+        document.querySelectorAll('.figure a').forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                openLightbox(link.querySelector('img'));
+            });
+        });
+
+        lightbox.addEventListener('click', closeLightbox);
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+        addEventListener('resize', () => {
+            if (current && lightbox.classList.contains('open')) {
+                big.style.transition = 'none';
+                place();
+            }
+        });
+
         const gridItems = document.querySelectorAll('.grid-item');
         const grid = document.querySelector('.image-grid');
 

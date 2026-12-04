@@ -37,7 +37,7 @@
         /* Small rounded corners on all media */
         video,
         .process-image img,
-        .wide-figure img,
+        .figure img,
         .grid-item {
             border-radius: 6px;
         }
@@ -55,37 +55,30 @@
             height: auto;
         }
 
-        /* Wide figures break out of the 800px text column */
-        .wide-figure {
-            width: min(1200px, 90vw);
+        /* Figures sit in the 800px text column; clicking one opens it in the lightbox */
+        .figure {
             margin: 4rem 0;
-            position: relative;
-            left: 50%;
-            transform: translateX(-50%);
         }
 
-        .wide-figure img {
+        .figure img {
             display: block;
             width: 100%;
             height: auto;
             cursor: zoom-in;
         }
 
-        .wide-figure + .wide-figure {
+        .figure + .figure {
             margin-top: -2rem;
         }
 
-        .wide-figure.column {
-            width: 100%;
-            left: 0;
-            transform: none;
-        }
-
-        .wide-figure figcaption {
-            max-width: 800px;
-            margin: 0.75rem auto 0;
+        .figure figcaption {
+            margin: 0.75rem 0 0;
             color: #888;
             font-size: 0.9rem;
+        }
+
+        h2.muted {
+            color: #888;
         }
 
         h3 {
@@ -101,6 +94,47 @@
 
         a {
             color: #fff;
+        }
+
+        /* Lightbox: a figure grows out of its place on the page to fill the
+           window, and shrinks back into it on close (see the script in index.html) */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0);
+            pointer-events: none;
+            transition: background-color 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .lightbox.open {
+            background: rgba(0, 0, 0, 0.94);
+            pointer-events: auto;
+            cursor: zoom-out;
+        }
+
+        .lightbox img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform-origin: 0 0;
+            border-radius: 6px;
+            visibility: hidden;
+            will-change: transform;
+        }
+
+        .lightbox img.shown {
+            visibility: visible;
+        }
+
+        .figure img.lifted {
+            visibility: hidden;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .lightbox {
+                transition-duration: 0.01s;
+            }
         }
 
         /* Image Grid Styles */
